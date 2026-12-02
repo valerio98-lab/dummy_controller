@@ -1,0 +1,10 @@
+set(TESTS
+  test_sanity
+  test_integrator
+)
+
+foreach(name IN LISTS TESTS)
+  add_executable(${name} ${name}.cpp)
+  target_link_libraries(${name} PRIVATE mpc_core)
+  add_test(NAME ${name} COMMAND ${name})
+endforeach()
