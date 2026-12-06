@@ -16,6 +16,7 @@ find_package(Eigen3 REQUIRED NO_MODULE)
 add_library(mpc_core
   src/model.cpp
   src/integrator.cpp
+  src/lqr.cpp
 )
 target_include_directories(mpc_core PUBLIC include)
 target_link_libraries(mpc_core PUBLIC Eigen3::Eigen)
