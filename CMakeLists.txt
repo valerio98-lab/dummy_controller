@@ -15,6 +15,7 @@ find_package(Eigen3 REQUIRED NO_MODULE)
 
 add_library(mpc_core
   src/model.cpp
+  src/mpc.cpp
   src/integrator.cpp
   src/lqr.cpp
 )

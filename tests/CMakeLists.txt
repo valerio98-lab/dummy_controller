@@ -2,6 +2,7 @@ set(TESTS
   test_sanity
   test_integrator
   test_model
+  test_mpc
 )
 
 foreach(name IN LISTS TESTS)

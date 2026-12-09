@@ -1,31 +1,76 @@
 #include <cmath>
+#include <fstream>
 #include <iostream>
 
 #include <Eigen/Dense>
 
 #include "integrator.hpp"
+#include "lqr.hpp"
 #include "model.hpp"
+#include "mpc.hpp"
+
 
 int main() {
-    double T = 10.0;
-    double dt = 0.002;
-    const int N_sim = static_cast<int>(std::round(T/dt));
-    const int print_every = static_cast<int>(std::round(1.0/dt));
+    const double dt = 0.002;
+    const double Ts = 0.05;
+    const double T = 15.0;
+    const int substeps = static_cast<int>(std::round(Ts/dt));
+    const int N_sim = static_cast<int>(std::round(T/Ts));
 
-    MassSpringDamper model(2.5, 1, 2);
-
-    Eigen::VectorXd s(2);
-    s << 0.0, 2.0;
-    Eigen::VectorXd u(1);
-    u << 2.0;
-
+    MassSpringDamper model(1.0, 4.0, 0.5);
     Integrator integrator("rk4", dt);
-    for (int i{0}; i<N_sim; ++i){
-        if (i % print_every == 0)
-            std::cout << s.transpose() << " Episode Time: " << (i * dt) << "\n";
-        s = integrator.step(model, s, u);
-    }
-    std::cout << s.transpose() << " Episode Time: " << (N_sim * dt) << "\n";
 
+    Linearization lin = discretize(model.linearize(Vx::Zero(2), Vx::Zero(1)), Ts);
+
+    Mx Q(2, 2);
+    Q << 100.0, 0.0,
+         0.0,   1.0;
+    Mx R(1, 1);
+    R << 0.1;
+    Mx P = solveDARE(lin.A, lin.B, Q, R);
+
+    MPC mpc(Q, R, P, 20);
+    mpc.setModel(lin.A, lin.B);
+    Vx u_min(1);
+    u_min << -6.0;
+    Vx u_max(1);
+    u_max << 6.0;
+    mpc.setInputLimits(u_min, u_max);
+
+    Vx x(2);
+    x << 0.0, 0.0;
+
+    std::ofstream file("results.csv");
+    file << "t,p,v,u,p_ref\n";
+
+    for (int i{0}; i<N_sim; ++i) {
+        double t = i * Ts;
+
+        Vx x_ref(2);
+        if (t < 5.0) {
+            x_ref << 1.0, 0.0;
+        }
+        else if (t < 10.0) {
+            x_ref << -0.5, 0.0;
+        }
+        else {
+            x_ref << 0.0, 0.0;
+        }
+
+        Vx u = mpc.compute(x, x_ref);
+
+        file << t << "," << x(0) << "," << x(1) << "," << u(0) << "," << x_ref(0) << "\n";
+
+        if (i % 20 == 0) {
+            std::cout << "t = " << t << "  p = " << x(0)
+                      << "  p_ref = " << x_ref(0) << "  u = " << u(0) << "\n";
+        }
+
+        for (int j{0}; j<substeps; ++j) {
+            x = integrator.step(model, x, u);
+        }
+    }
+
+    std::cout << "Fine: p = " << x(0) << " (riferimento 0). Dati salvati in results.csv\n";
     return 0;
 }
