@@ -3,6 +3,7 @@ set(TESTS
   test_integrator
   test_model
   test_mpc
+  test_kalman
 )
 
 foreach(name IN LISTS TESTS)

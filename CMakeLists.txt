@@ -18,6 +18,7 @@ add_library(mpc_core
   src/mpc.cpp
   src/integrator.cpp
   src/lqr.cpp
+  src/kalman_filter.cpp
 )
 target_include_directories(mpc_core PUBLIC include)
 target_link_libraries(mpc_core PUBLIC Eigen3::Eigen)
