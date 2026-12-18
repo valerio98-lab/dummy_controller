@@ -4,6 +4,7 @@ set(TESTS
   test_model
   test_mpc
   test_kalman
+  test_tricycle
 )
 
 foreach(name IN LISTS TESTS)
