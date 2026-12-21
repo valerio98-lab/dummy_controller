@@ -58,9 +58,6 @@ int main() {
         }
 
         Vx u_cmd = controller.step(y);
-        for (int i{0}; i<substeps; ++i) {
-            x_true = integrator.step(plant, x_true, u_cmd);
-        }
 
         if (k >= 40) {
             int idx = path.nearestIndex(x_true(0), x_true(1), controller.getPathIndex());
@@ -71,6 +68,10 @@ int main() {
             err_vy += std::pow(x_hat(4) - x_true(4), 2);
             err_speed += std::pow(x_true(3) - v_ref, 2);
             ++count;
+        }
+
+        for (int i{0}; i<substeps; ++i) {
+            x_true = integrator.step(plant, x_true, u_cmd);
         }
     }
 

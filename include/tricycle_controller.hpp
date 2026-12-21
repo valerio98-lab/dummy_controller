@@ -13,7 +13,7 @@ class TricycleController {
 
         Vx step(const Vx& measurement);
 
-        const Vx& getEstimate() const {return ekf_.getState();}
+        const Vx& getEstimate() const {return x_hat_;}
         const Vx& getPredictedStates() const {return mpc_.getPredictedStates();}
         int getPathIndex() const {return path_index_;}
         int getHorizon() const {return mpc_.getHorizon();}
@@ -29,5 +29,6 @@ class TricycleController {
         ExtendedKalmanFilter ekf_;
         MPC mpc_;
         Vx u_prev_;
+        Vx x_hat_;
         int path_index_;
 };

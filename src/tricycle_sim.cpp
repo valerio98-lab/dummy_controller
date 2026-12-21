@@ -21,7 +21,7 @@ static const double V_REF = 2.0;
 static const double TS = 0.05;
 static const double WHEEL_RADIUS = 0.15;
 static const double SIGMA_MEAS[4] = {0.05, 0.05, 0.02, 0.01};
-static const double PUSH_FORCE = 150.0;
+static const double PUSH_FORCE = 300.0;
 static const double PUSH_DURATION = 0.3;
 
 static bool overview_camera = false;
@@ -148,6 +148,10 @@ int main(int argc, char** argv) {
             return 1;
         }
         window = glfwCreateWindow(1280, 800, "Triciclo - MPC + EKF", nullptr, nullptr);
+        if (!window) {
+            std::cerr << "Impossibile creare la finestra\n";
+            return 1;
+        }
         glfwMakeContextCurrent(window);
         glfwSwapInterval(1);
         glfwSetKeyCallback(window, keyboard);

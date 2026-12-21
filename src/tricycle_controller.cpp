@@ -56,6 +56,7 @@ TC::TricycleController(const DynamicBicycle& model, const Path& path,
          x0, initialCovariance()},
     mpc_{diagonal(Q_DIAG, 6), diagonal(R_DIAG, 2), diagonal(Q_DIAG, 6), HORIZON},
     u_prev_{Vx::Zero(2)},
+    x_hat_{x0},
     path_index_{path.nearestIndex(x0(0), x0(1), 0)}
     {
         Vx u_min(2);
@@ -68,6 +69,7 @@ TC::TricycleController(const DynamicBicycle& model, const Path& path,
 Vx TC::step(const Vx& measurement) {
     ekf_.update(measurement);
     Vx x_hat = ekf_.getState();
+    x_hat_ = x_hat;
 
     path_index_ = path_.nearestIndex(x_hat(0), x_hat(1), path_index_);
 
