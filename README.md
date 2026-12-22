@@ -1,6 +1,6 @@
 # MPC_cpp
 
-A learning project: model predictive control and state estimation written from scratch in C++.
+Model predictive control and state estimation written from scratch in C++.
 It starts from a mass-spring-damper (linear MPC + Kalman filter) and moves to a tricycle simulated
 in MuJoCo, controlled with an MPC on the dynamic bicycle model and estimated with an EKF.
 
